@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: fct_sales_byn
+    columns:
+      - name: transaction_id
+        data_tests:
+          - unique
+          - not_null
+      - name: rate_to_byn
+        data_tests:
+          - not_null
+      - name: amount_byn
+        data_tests:
+          - not_null

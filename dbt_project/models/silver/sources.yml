@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: belarus_fx_dwh
+    tables:
+      - name: bronze_nbrb_rates
+      - name: bronze_sales

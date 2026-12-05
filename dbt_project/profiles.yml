@@ -1,0 +1,11 @@
+belarus_fx_dwh:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      schema: belarus_fx_dwh
+      host: clickhouse
+      port: 8123
+      user: "{{ env_var('CLICKHOUSE_USER', 'default') }}"
+      password: "{{ env_var('CLICKHOUSE_PASSWORD', 'clickhouse_pass') }}"
+      secure: False
