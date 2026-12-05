@@ -5,6 +5,8 @@ import boto3
 import requests
 from airflow import DAG
 from airflow.operators.python import PythonOperator
+from airflow.operators.bash import BashOperator
+
 
 # Настройки подключения из переменных окружения (.env / docker-compose.yml)
 MINIO_ENDPOINT = os.getenv("MINIO_ENDPOINT", "http://minio:9000")
@@ -117,4 +119,25 @@ with DAG(
         python_callable=load_minio_to_clickhouse,
     )
 
-    task_extract >> task_load
+    dbt_env = {
+        **os.environ,
+        "CLICKHOUSE_HOST": CH_HOST,
+        "CLICKHOUSE_USER": CH_USER,
+        "CLICKHOUSE_PASSWORD": CH_PASSWORD,
+    }
+
+    task_dbt_run = BashOperator(
+        task_id="dbt_run_models",
+        bash_command="cd /opt/airflow/dbt_project && dbt run --profiles-dir .",
+        env=dbt_env,
+    )
+
+    task_dbt_test = BashOperator(
+        task_id="dbt_test_models",
+        bash_command="cd /opt/airflow/dbt_project && dbt test --profiles-dir .",
+        env=dbt_env,
+    )
+
+
+    task_extract >> task_load >> task_dbt_run >> task_dbt_test
+
